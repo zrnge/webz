@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<meta name="description" content="WebZ: Multi-engine AI search with modern UI" />
+<title>WebZ · AI Search</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+<style>
+  :root {
+    /* Dark theme (default) */
+    --bg: #07080d;
+    --bg-2: #0d0f1a;
+    --bg-3: #131624;
+    --surface: rgba(20, 22, 36, 0.75);
+    --surface-2: rgba(28, 30, 48, 0.9);
+    --surface-hover: rgba(40, 43, 64, 0.95);
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --border-focus: rgba(139, 92, 246, 0.5);
+    --text: #ECEEF7;
+    --text-dim: #A0A4B8;
+    --text-muted: #6B7088;
+    --text-inverse: #0f111a;
+    --primary: #8B5CF6;
+    --primary-2: #6366F1;
+    --primary-3: #4F46E5;
+    --accent: #06B6D4;
+    --accent-2: #0EA5E9;
+    --success: #10B981;
+    --warning: #F59E0B;
+    --error: #EF4444;
+    --user-gradient: linear-gradient(135deg, #6366F1, #8B5CF6, #A78BFA);
+    --bot-gradient: linear-gradient(135deg, rgba(30, 33, 52, 0.95), rgba(22, 24, 40, 0.95));
+    --glow-primary: 0 0 60px rgba(139, 92, 246, 0.35);
+    --glow-accent: 0 0 60px rgba(6, 182, 212, 0.3);
+    --shadow-sm: 0 4px 12px -4px rgba(0, 0, 0, 0.4);
+    --shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.65);
+    --shadow-lg: 0 25px 80px -20px rgba(0, 0, 0, 0.8);
+    --radius-sm: 10px;
+    --radius: 16px;
+    --radius-lg: 22px;
+    --radius-xl: 28px;
+    --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  [data-theme="light"] {
+    --bg: #f8fafc;
+    --bg-2: #ffffff;
+    --bg-3: #f1f5f9;
+    --surface: rgba(255, 255, 255, 0.85);
+    --surface-2: rgba(255, 255, 255, 0.95);
+    --surface-hover: rgba(241, 245, 249, 0.98);
+    --border: rgba(0, 0, 0, 0.08);
+    --border-strong: rgba(0, 0, 0, 0.15);
+    --border-focus: rgba(99, 102, 241, 0.4);
+    --text: #0f172a;
+    --text-dim: #334155;
+    --text-muted: #64748b;
+    --text-inverse: #f8fafc;
+    --bot-gradient: linear-gradient(135deg, rgba(248, 250, 252, 0.95), rgba(241, 245, 249, 0.95));
+    --glow-primary: 0 0 60px rgba(99, 102, 241, 0.25);
+    --shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.12);
+    --shadow-lg: 0 25px 80px -20px rgba(0, 0, 0, 0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(139, 92, 246, 0.15), transparent 65%),
+      radial-gradient(ellipse 60% 50% at 90% 90%, rgba(6, 182, 212, 0.1), transparent 65%),
+      radial-gradient(ellipse 60% 50% at 10% 100%, rgba(99, 102, 241, 0.1), transparent 65%);
+    background-attachment: fixed;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Animated grid backdrop */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 52px 52px;
+    mask-image: radial-gradient(ellipse at 50% 30%, black 25%, transparent 80%);
+    pointer-events: none;
+    z-index: 0;
+    animation: gridMove 20s linear infinite;
+  }
+  @keyframes gridMove {
+    0% { background-position: 0 0, 0 0; }
+    100% { background-position: 52px 52px, 52px 52px; }
+  }
+
+  /* Floating particles */
+  .particles {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--primary);
+    opacity: 0.3;
+    animation: float 15s infinite linear;
+  }
+  @keyframes float {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.6; }
+    100% { transform: translateY(-20vh) rotate(720deg); opacity: 0; }
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 8px;
+    flex-shrink: 0;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+  }
+  .logo {
+    width: 42px; height: 42px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--primary), var(--accent), var(--primary-2));
+    display: grid; place-items: center;
+    box-shadow: var(--glow-primary);
+    position: relative;
+    overflow: hidden;
+    transition: var(--transition);
+  }
+  .logo:hover { transform: scale(1.05); }
+  .logo::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.3) 50%, transparent 60%);
+    animation: shine 3s ease-in-out infinite;
+  }
+  @keyframes shine {
+    0%, 100% { transform: translateX(-100%) rotate(0deg); }
+    50% { transform: translateX(100%) rotate(5deg); }
+  }
+  .logo i { 
+    font-size: 18px; 
+    color: white; 
+    position: relative; 
+    z-index: 1;
+    animation: pulseIcon 2s ease-in-out infinite;
+  }
+  @keyframes pulseIcon {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+  .brand-text { display: flex; flex-direction: column; }
+  .brand-name {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, var(--text), var(--primary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1.2;
+  }
+  .brand-tag {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-top: 2px;
+    letter-spacing: 0.02em;
+  }
+  
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .icon-btn {
+    width: 38px; height: 38px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    display: grid; place-items: center;
+    transition: var(--transition);
+    backdrop-filter: blur(12px);
+    position: relative;
+    overflow: hidden;
+  }
+  .icon-btn:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+  .icon-btn:active { transform: scale(0.96); }
+  .icon-btn i { font-size: 15px; }
+  .icon-btn.badge::after {
+    content: "";
+    position: absolute;
+    top: 8px; right: 8px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+  }
+  
+  .status {
+    display: flex; align-items: center; gap: 7px;
+    padding: 6px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--text-dim);
+    backdrop-filter: blur(12px);
+    font-weight: 500;
+  }
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 10px var(--success);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.9); }
+  }
+
+  /* ===== CHAT AREA ===== */
+  .chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 8px 20px;
+    scroll-behavior: smooth;
+    position: relative;
+  }
+  .chat::-webkit-scrollbar { width: 6px; }
+  .chat::-webkit-scrollbar-track { background: transparent; }
+  .chat::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.12);
+    border-radius: 3px;
+    transition: var(--transition);
+  }
+  .chat::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
+
+  /* Welcome Screen */
+  .welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 32px 24px;
+    min-height: 100%;
+    animation: fadeIn 0.5s ease-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .welcome-logo {
+    width: 72px; height: 72px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, var(--primary), var(--accent), var(--primary-2));
+    display: grid; place-items: center;
+    box-shadow: var(--glow-primary);
+    margin-bottom: 24px;
+    position: relative;
+    animation: floatLogo 6s ease-in-out infinite;
+  }
+  @keyframes floatLogo {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .welcome-logo i { 
+    font-size: 32px; 
+    color: white; 
+    animation: spin 20s linear infinite;
+  }
+  @keyframes spin { 100% { transform: rotate(360deg); } }
+  
+  .welcome h1 {
+    font-size: 36px;
+    font-weight: 800;
+    margin: 0 0 12px;
+    letter-spacing: -0.04em;
+    background: linear-gradient(135deg, var(--text) 20%, var(--primary), var(--accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1.2;
+  }
+  .welcome p {
+    color: var(--text-dim);
+    margin: 0 0 32px;
+    font-size: 16px;
+    max-width: 480px;
+    line-height: 1.6;
+    font-weight: 400;
+  }
+  
+  .suggestions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    width: 100%;
+    max-width: 600px;
+  }
+  .sugg {
+    text-align: left;
+    padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    cursor: pointer;
+    backdrop-filter: blur(16px);
+    transition: var(--transition-slow);
+    font: inherit;
+    display: flex; gap: 14px; align-items: flex-start;
+    position: relative;
+    overflow: hidden;
+  }
+  .sugg::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent, rgba(255,255,255,0.04), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.5s ease;
+  }
+  .sugg:hover::before { transform: translateX(100%); }
+  .sugg:hover {
+    border-color: var(--primary);
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px -12px rgba(139, 92, 246, 0.45);
+  }
+  .sugg:active { transform: translateY(-1px); }
+  .sugg-icon {
+    width: 36px; height: 36px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: grid; place-items: center; flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+  }
+  .sugg-icon i { font-size: 16px; color: white; }
+  .sugg-content { flex: 1; min-width: 0; }
+  .sugg-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .sugg-desc { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+
+  @media (max-width: 600px) {
+    .suggestions { grid-template-columns: 1fr; }
+    .welcome h1 { font-size: 28px; }
+    .welcome p { font-size: 15px; }
+  }
+
+  /* Messages */
+  .msg-row {
+    display: flex;
+    gap: 14px;
+    margin: 20px 0;
+    animation: slideIn 0.45s cubic-bezier(0.4, 0, 0.2, 1) both;
+    position: relative;
+  }
+  .msg-row.user { flex-direction: row-reverse; }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: grid; place-items: center;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .avatar.bot {
+    background: var(--bot-gradient);
+    border: 2px solid var(--border-strong);
+  }
+  .avatar.user {
+    background: var(--user-gradient);
+    border: 2px solid rgba(255,255,255,0.2);
+  }
+  .avatar i { font-size: 16px; color: white; }
+  
+  .bubble {
+    max-width: 82%;
+    padding: 15px 18px;
+    border-radius: var(--radius-lg);
+    font-size: 15px;
+    line-height: 1.65;
+    word-wrap: break-word;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+    position: relative;
+    transition: var(--transition);
+  }
+  .bubble:hover { border-color: var(--border-strong); }
+  .bubble.user {
+    background: var(--user-gradient);
+    color: white;
+    border-color: rgba(255,255,255,0.2);
+    border-top-right-radius: 8px;
+  }
+  .bubble.bot {
+    background: var(--bot-gradient);
+    color: var(--text);
+    border-top-left-radius: 8px;
+  }
+  
+  /* Message actions */
+  .msg-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: var(--transition);
+  }
+  .bubble:hover .msg-actions {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .msg-action {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.08);
+    color: var(--text-dim);
+    cursor: pointer;
+    display: grid; place-items: center;
+    transition: var(--transition);
+    font-size: 12px;
+  }
+  .msg-action:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+  .msg-action.copied {
+    background: var(--success);
+    color: white;
+    border-color: var(--success);
+  }
+  
+  /* Source citations */
+  .sources {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+  }
+  .sources-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .source-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .source-tag {
+    padding: 4px 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 11px;
+    color: var(--text-dim);
+    transition: var(--transition);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .source-tag:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .source-tag i { font-size: 10px; }
+
+  /* Typing indicator */
+  .typing { display: flex; gap: 5px; align-items: center; padding: 4px 2px; }
+  .typing .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--primary);
+    animation: bounce 1.4s infinite ease-in-out;
+  }
+  .typing .dot:nth-child(2) { animation-delay: 0.15s; }
+  .typing .dot:nth-child(3) { animation-delay: 0.3s; }
+  .typing-text { font-size: 13px; color: var(--text-muted); margin-left: 8px; font-weight: 500; }
+  @keyframes bounce {
+    0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
+    40% { transform: scale(1.1); opacity: 1; }
+  }
+
+  /* Progress bar for multi-engine search */
+  .search-progress {
+    margin: 10px 0 14px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.3s ease;
+    animation: progressPulse 2s ease-in-out infinite;
+  }
+  @keyframes progressPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.8; }
+  }
+
+  /* ===== INPUT AREA ===== */
+  .input-wrap {
+    flex-shrink: 0;
+    padding: 14px 8px 22px;
+    position: relative;
+  }
+  .input-box {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xl);
+    padding: 10px 10px 10px 20px;
+    backdrop-filter: blur(24px);
+    box-shadow: var(--shadow-lg);
+    transition: var(--transition);
+    position: relative;
+  }
+  .input-box:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--border-focus), var(--shadow-lg);
+  }
+  
+  textarea {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    resize: none;
+    padding: 12px 0;
+    max-height: 200px;
+    line-height: 1.6;
+    min-height: 24px;
+  }
+  textarea::placeholder { color: var(--text-muted); opacity: 1; }
+  textarea:disabled { opacity: 0.6; cursor: not-allowed; }
+  
+  .input-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding-bottom: 2px;
+  }
+  .input-btn {
+    width: 36px; height: 36px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    cursor: pointer;
+    display: grid; place-items: center;
+    transition: var(--transition);
+    font-size: 14px;
+  }
+  .input-btn:hover:not(:disabled) {
+    background: var(--surface-hover);
+    color: var(--text);
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+  .input-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .input-btn.primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: white;
+    border: none;
+    box-shadow: 0 4px 16px rgba(139, 92, 246, 0.45);
+  }
+  .input-btn.primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(139, 92, 246, 0.65);
+  }
+  .input-btn i { font-size: 15px; }
+  
+  .footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 14px;
+    line-height: 1.5;
+    opacity: 0.9;
+  }
+  .footer-note a {
+    color: var(--accent);
+    text-decoration: none;
+    transition: var(--transition);
+  }
+  .footer-note a:hover { text-decoration: underline; }
+
+  /* ===== MODALS ===== */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: var(--transition);
+    padding: 20px;
+  }
+  .modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+  }
+  .modal {
+    background: var(--bg-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 520px;
+    max-height: 85vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-lg);
+    transform: translateY(20px);
+    transition: var(--transition-slow);
+  }
+  .modal-overlay.active .modal {
+    transform: translateY(0);
+  }
+  .modal-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .modal-close {
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    display: grid; place-items: center;
+    transition: var(--transition);
+  }
+  .modal-close:hover {
+    background: var(--surface-hover);
+    border-color: var(--error);
+    color: var(--error);
+  }
+  .modal-body {
+    padding: 20px 22px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .modal-footer {
+    padding: 16px 22px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  
+  /* Settings panel */
+  .setting-group { margin-bottom: 24px; }
+  .setting-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+  
+  /* Toggle switch */
+  .toggle {
+    position: relative;
+    width: 48px; height: 28px;
+    flex-shrink: 0;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: var(--border);
+    border-radius: 28px;
+    transition: var(--transition);
+  }
+  .toggle-slider::before {
+    position: absolute;
+    content: "";
+    height: 22px; width: 22px;
+    left: 3px; bottom: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: var(--transition);
+  }
+  input:checked + .toggle-slider {
+    background: var(--primary);
+  }
+  input:checked + .toggle-slider::before {
+    transform: translateX(20px);
+  }
+  
+  /* History list */
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+  .history-item {
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .history-item:hover {
+    border-color: var(--primary);
+    background: var(--surface-hover);
+    transform: translateX(4px);
+  }
+  .history-item i {
+    color: var(--text-muted);
+    font-size: 14px;
+    width: 20px;
+    text-align: center;
+  }
+  .history-text {
+    flex: 1;
+    font-size: 14px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .history-time {
+    font-size: 11px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .history-empty {
+    text-align: center;
+    padding: 30px 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+  
+  /* Toast notifications */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    padding: 14px 20px;
+    background: var(--bg-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: 14px;
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: blur(16px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 2000;
+    transform: translateX(150%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .toast.show {
+    transform: translateX(0);
+  }
+  .toast.success { border-left: 4px solid var(--success); }
+  .toast.error { border-left: 4px solid var(--error); }
+  .toast i { font-size: 16px; }
+  .toast.success i { color: var(--success); }
+  .toast.error i { color: var(--error); }
+
+  /* Responsive */
+  @media (max-width: 720px) {
+    .app { padding: 0 16px; }
+    .header { padding: 14px 4px; }
+    .bubble { max-width: 90%; font-size: 14.5px; }
+    .suggestions { gap: 10px; }
+    .input-box { padding: 8px 8px 8px 16px; }
+    textarea { font-size: 14.5px; }
+  }
+  
+  @media (max-width: 480px) {
+    .welcome h1 { font-size: 26px; }
+    .welcome p { font-size: 14px; }
+    .brand-name { font-size: 18px; }
+    .logo { width: 38px; height: 38px; }
+    .sugg { padding: 14px 16px; }
+    .msg-actions { opacity: 1; transform: none; }
+  }
+
+  /* Accessibility */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+  
+  /* Print styles */
+  @media print {
+    .header, .input-wrap, .msg-actions, .toast { display: none !important; }
+    .bubble { box-shadow: none; border: 1px solid #ccc; }
+    body { background: white; color: black; }
+  }
+  
+  /* Markdown specific styles */
+  .markdown-body { font-family: inherit; font-size: 15px; line-height: 1.65; }
+  .markdown-body p { margin-bottom: 12px; }
+  .markdown-body p:last-child { margin-bottom: 0; }
+  .markdown-body a { color: var(--accent); text-decoration: none; }
+  .markdown-body a:hover { text-decoration: underline; }
+  .markdown-body code { background: rgba(128,128,128,0.2); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; font-family: monospace; }
+  .markdown-body pre { background: var(--bg-3); padding: 12px; border-radius: 8px; overflow-x: auto; margin-bottom: 12px; border: 1px solid var(--border); }
+  .markdown-body pre code { background: transparent; padding: 0; }
+  .markdown-body ul, .markdown-body ol { margin-bottom: 12px; padding-left: 24px; }
+  .markdown-body h1, .markdown-body h2, .markdown-body h3 { margin: 16px 0 8px; font-weight: 600; }
+  .markdown-body blockquote { border-left: 3px solid var(--primary); margin: 0 0 12px; padding-left: 12px; color: var(--text-dim); }
+  .markdown-body table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+  .markdown-body th, .markdown-body td { border: 1px solid var(--border-strong); padding: 8px 12px; text-align: left; }
+  .markdown-body th { background: rgba(128, 128, 128, 0.15); font-weight: 600; }
+  .markdown-body tr:nth-child(even) { background: rgba(128, 128, 128, 0.05); }
+  .citation-link { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--primary); color: white !important; font-size: 10px; text-decoration: none !important; vertical-align: super; margin-left: 2px; opacity: 0.8; transition: all 0.2s; }
+  .citation-link:hover { opacity: 1; transform: scale(1.1); }
+  .streaming-cursor { display: inline-block; width: 6px; height: 16px; background: var(--text); vertical-align: middle; animation: blink 1s step-end infinite; margin-left: 4px; }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+<!-- Floating particles -->
+<div class="particles" id="particles"></div>
+
+<div class="app">
+  <!-- Header -->
+  <header class="header">
+    <div class="brand" onclick="resetChat()">
+      <div class="logo">
+        <i class="fas fa-bolt"></i>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">WebZ</div>
+        <div class="brand-tag">Multi-engine AI search</div>
+      </div>
+    </div>
+    
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">
+        <i class="fas fa-moon"></i>
+      </button>
+      <button class="icon-btn badge" id="historyBtn" title="Search history" aria-label="Search history">
+        <i class="fas fa-history"></i>
+      </button>
+      <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings">
+        <i class="fas fa-cog"></i>
+      </button>
+      <div class="status"><span class="status-dot"></span>Online</div>
+    </div>
+  </header>
+
+  <!-- Chat Area -->
+  <main id="chat" class="chat">
+    <div id="welcome" class="welcome">
+      <div class="welcome-logo">
+        <i class="fas fa-globe-americas"></i>
+      </div>
+      <h1>Welcome to WebZ</h1>
+      <p>Ask anything. WebZ intelligently fuses results from Wikipedia, DuckDuckGo, and Bing into one clear, cited answer.</p>
+      <div class="suggestions">
+        <button class="sugg" onclick="pickQuery('Explain quantum computing in simple terms')">
+          <div class="sugg-icon"><i class="fas fa-brain"></i></div>
+          <div class="sugg-content">
+            <div class="sugg-title">Explain</div>
+            <div class="sugg-desc">Quantum computing simply</div>
+          </div>
+        </button>
+        <button class="sugg" onclick="pickQuery('Latest breakthroughs in AI research 2026')">
+          <div class="sugg-icon"><i class="fas fa-rocket"></i></div>
+          <div class="sugg-content">
+            <div class="sugg-title">Explore</div>
+            <div class="sugg-desc">Latest in AI research</div>
+          </div>
+        </button>
+        <button class="sugg" onclick="pickQuery('How does WebAssembly work?')">
+          <div class="sugg-icon"><i class="fas fa-code"></i></div>
+          <div class="sugg-content">
+            <div class="sugg-title">Learn</div>
+            <div class="sugg-desc">How WebAssembly works</div>
+          </div>
+        </button>
+        <button class="sugg" onclick="pickQuery('Tell me about the James Webb Space Telescope discoveries')">
+          <div class="sugg-icon"><i class="fas fa-telescope"></i></div>
+          <div class="sugg-content">
+            <div class="sugg-title">Discover</div>
+            <div class="sugg-desc">James Webb Telescope</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Input Area -->
+  <div class="input-wrap">
+    <div class="input-box">
+      <textarea id="input" rows="1" placeholder="Ask WebZ anything… (Press Enter to send, Shift+Enter for new line)" onkeydown="handleKey(event)" oninput="autosize(this)" aria-label="Search query"></textarea>
+      <div class="input-actions">
+        <button class="input-btn" id="voiceBtn" title="Voice input" aria-label="Voice input" disabled>
+          <i class="fas fa-microphone"></i>
+        </button>
+        <button class="input-btn" id="clearBtn" title="Clear input" aria-label="Clear input">
+          <i class="fas fa-eraser"></i>
+        </button>
+        <button class="input-btn primary" id="sendBtn" onclick="sendQuery()" title="Send query" aria-label="Send query" disabled>
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+    </div>
+    <div class="footer-note">
+      WebZ fuses Wikipedia · DuckDuckGo · Bing · Perplexity<br>
+      <a href="#" onclick="openSettings(); return false;">⚙️ Settings</a> · 
+      <a href="#" onclick="exportChat(); return false;">📥 Export</a> · 
+      <span id="engineStatus">All engines active</span>
+    </div>
+  </div>
+</div>
+
+<!-- History Modal -->
+<div class="modal-overlay" id="historyModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title"><i class="fas fa-history"></i> Search History</div>
+      <button class="modal-close" onclick="closeHistory()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div id="historyList" class="history-list">
+        <div class="history-empty">No search history yet. Start asking!</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="icon-btn" onclick="clearHistory()" style="background: var(--error); border-color: var(--error); color: white;">
+        <i class="fas fa-trash"></i> Clear All
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title"><i class="fas fa-cog"></i> Settings</div>
+      <button class="modal-close" onclick="closeSettings()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-group">
+        <div class="setting-label">Appearance</div>
+        <div class="setting-row">
+          <div>
+            <div>Dark Mode</div>
+            <div class="setting-desc">Use dark theme interface</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="darkModeToggle" checked onchange="toggleTheme()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div>Reduce Motion</div>
+            <div class="setting-desc">Minimize animations</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="reduceMotion" onchange="toggleMotion()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+      
+      <div class="setting-group">
+        <div class="setting-label">AI Engine Configuration</div>
+        <div class="setting-row">
+          <div>
+            <div>Use Free AI (Zero-Config)</div>
+            <div class="setting-desc">Powered by Pollinations.ai (No key needed)</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="useFreeAIToggle" checked onchange="toggleAIConfig()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div id="customAIConfig" style="display:none; margin-top: 14px; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);">
+           <div style="margin-bottom: 10px;">
+             <div style="font-size: 12px; margin-bottom: 4px; color: var(--text-muted);">OpenAI-Compatible API URL</div>
+             <input type="text" id="aiUrl" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text);" value="https://api.groq.com/openai/v1/chat/completions">
+           </div>
+           <div style="margin-bottom: 10px;">
+             <div style="font-size: 12px; margin-bottom: 4px; color: var(--text-muted);">Model Name</div>
+             <input type="text" id="aiModel" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text);" value="llama3-8b-8192">
+           </div>
+           <div>
+             <div style="font-size: 12px; margin-bottom: 4px; color: var(--text-muted);">API Key (Stored Locally)</div>
+             <input type="password" id="aiKey" placeholder="sk-..." style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg); color: var(--text);">
+           </div>
+        </div>
+      </div>
+      
+      <div class="setting-group">
+        <div class="setting-label">Privacy</div>
+        <div class="setting-row">
+          <div>
+            <div>Save History</div>
+            <div class="setting-desc">Store searches locally</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="saveHistory" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div>Anonymous Mode</div>
+            <div class="setting-desc">Don't track queries</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="anonMode">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="icon-btn" onclick="closeSettings()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast" class="toast">
+  <i class="fas fa-check-circle"></i>
+  <span id="toastMsg">Copied to clipboard!</span>
+</div>
+
+<script>
+// ===== GLOBAL STATE =====
+const state = {
+  busy: false,
+  theme: localStorage.getItem('webz-theme') || 'dark',
+  history: JSON.parse(localStorage.getItem('webz-history') || '[]'),
+  settings: {
+    useFreeAI: true,
+    aiUrl: 'https://api.groq.com/openai/v1/chat/completions',
+    aiModel: 'llama3-8b-8192',
+    aiKey: '',
+    saveHistory: true,
+    anonMode: false,
+    reduceMotion: false
+  }
+};
+
+// ===== DOM ELEMENTS =====
+const chat = document.getElementById("chat");
+const welcome = document.getElementById("welcome");
+const input = document.getElementById("input");
+const sendBtn = document.getElementById("sendBtn");
+const clearBtn = document.getElementById("clearBtn");
+const voiceBtn = document.getElementById("voiceBtn");
+const particles = document.getElementById("particles");
+
+// ===== ICONS =====
+const ICONS = {
+  bot: '<i class="fas fa-robot"></i>',
+  user: '<i class="fas fa-user"></i>',
+  copy: '<i class="fas fa-copy"></i>',
+  check: '<i class="fas fa-check"></i>',
+  source: '<i class="fas fa-link"></i>'
+};
+
+// ===== INITIALIZATION =====
+document.addEventListener('DOMContentLoaded', () => {
+  initTheme();
+  initParticles();
+  initVoice();
+  initHistory();
+  initSettings();
+  initKeyboardShortcuts();
+  updateSendButton();
+  setTimeout(() => input.focus(), 300);
+});
+
+function initTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  updateThemeIcon();
+}
+
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  localStorage.setItem('webz-theme', state.theme);
+  updateThemeIcon();
+  showToast(`Switched to ${state.theme} mode`, 'success');
+}
+
+function updateThemeIcon() {
+  const icon = document.querySelector('#themeToggle i');
+  if(icon) icon.className = state.theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+}
+
+function initParticles() {
+  if (state.settings.reduceMotion) return;
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDelay = Math.random() * 15 + 's';
+    p.style.animationDuration = (15 + Math.random() * 10) + 's';
+    p.style.background = i % 3 === 0 ? 'var(--accent)' : 'var(--primary)';
+    particles.appendChild(p);
+  }
+}
+
+// ===== INPUT HANDLING =====
+function autosize(el) {
+  el.style.height = "auto";
+  el.style.height = Math.min(el.scrollHeight, 200) + "px";
+  updateSendButton();
+}
+
+function updateSendButton() {
+  const hasText = input.value.trim().length > 0;
+  sendBtn.disabled = !hasText || state.busy;
+  clearBtn.style.opacity = hasText ? '1' : '0.5';
+}
+
+function handleKey(e) {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    if (!sendBtn.disabled) sendQuery();
+  }
+  if (e.key === "Escape") {
+    input.blur();
+    closeAllModals();
+  }
+}
+
+clearBtn.onclick = () => {
+  input.value = "";
+  autosize(input);
+  input.focus();
+};
+
+// ===== VOICE INPUT =====
+function initVoice() {
+  if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+    voiceBtn.disabled = false;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.lang = 'en-US';
+    
+    voiceBtn.onclick = () => {
+      voiceBtn.innerHTML = '<i class="fas fa-microphone-slash"></i>';
+      voiceBtn.style.background = 'var(--error)';
+      recognition.start();
+    };
+    
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      input.value = transcript;
+      autosize(input);
+      voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+      voiceBtn.style.background = '';
+      if (transcript.trim()) sendQuery();
+    };
+    
+    recognition.onerror = () => {
+      voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+      voiceBtn.style.background = '';
+      showToast('Voice input failed', 'error');
+    };
+    
+    recognition.onend = () => {
+      voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+      voiceBtn.style.background = '';
+    };
+  }
+}
+
+// ===== MESSAGE RENDERING =====
+function addMessage(text, role, sources = [], isStreaming = false) {
+  if (welcome?.parentNode) welcome.remove();
+  
+  const row = document.createElement("div");
+  row.className = "msg-row " + role;
+  
+  const bubbleId = 'bubble-' + Date.now() + Math.floor(Math.random() * 1000);
+  
+  row.innerHTML = `
+    <div class="avatar ${role}">${role === 'user' ? ICONS.user : ICONS.bot}</div>
+    <div class="bubble ${role}">
+      <div id="${bubbleId}" class="markdown-body">
+        ${formatMessage(text)}
+        ${isStreaming ? '<span class="streaming-cursor"></span>' : ''}
+      </div>
+      <div class="msg-actions">
+        <button class="msg-action" onclick="copyMessage(this)" title="Copy">
+          ${ICONS.copy}
+        </button>
+        ${role === 'bot' && sources.length ? `
+        <button class="msg-action" onclick="toggleSources(this)" title="Sources">
+          ${ICONS.source}
+        </button>` : ''}
+      </div>
+      ${sources.length ? `
+      <div class="sources" style="display:none">
+        <div class="sources-title">${ICONS.source} Web Sources</div>
+        <div class="source-list">
+          ${sources.map((s, i) => `
+            <a href="${s.url}" target="_blank" class="source-tag">
+               [${i+1}] ${s.title.substring(0, 30)}...
+            </a>
+          `).join('')}
+        </div>
+      </div>` : ''}
+    </div>`;
+  
+  chat.appendChild(row);
+  scrollToBottom();
+  
+  return {
+     row,
+     updateText: (newText, doneStreaming) => {
+        const contentDiv = document.getElementById(bubbleId);
+        contentDiv.innerHTML = formatMessage(newText) + (doneStreaming ? '' : '<span class="streaming-cursor"></span>');
+        scrollToBottom();
+     }
+  };
+}
+
+function formatMessage(text) {
+  if (typeof DOMPurify === 'undefined' || typeof marked === 'undefined') {
+    return text.replace(/\n/g, '<br>');
+  }
+  let html = DOMPurify.sanitize(marked.parse(text));
+  html = html.replace(/\[(\d+)\]/g, `<a href="#" class="citation-link" onclick="return false;" title="Source $1">$1</a>`);
+  return html;
+}
+
+function copyMessage(btn) {
+  const bubble = btn.closest('.bubble');
+  const textBody = bubble.querySelector('.markdown-body');
+  const text = textBody ? textBody.innerText.replace(' ', '') : bubble.innerText;
+  
+  navigator.clipboard.writeText(text).then(() => {
+    btn.classList.add('copied');
+    btn.innerHTML = ICONS.check;
+    showToast('Copied to clipboard!', 'success');
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = ICONS.copy;
+    }, 2000);
+  });
+}
+
+function toggleSources(btn) {
+  const sources = btn.closest('.bubble').querySelector('.sources');
+  if (sources) {
+    sources.style.display = sources.style.display === 'none' ? 'block' : 'none';
+    btn.classList.toggle('active');
+  }
+}
+
+function addTyping() {
+  if (welcome?.parentNode) welcome.remove();
+  const row = document.createElement("div");
+  row.className = "msg-row bot";
+  row.id = "typing-row";
+  row.innerHTML = `
+    <div class="avatar bot">${ICONS.bot}</div>
+    <div class="bubble bot">
+      <div class="search-progress">
+        <div>Searching the web & generating AI response…</div>
+        <div class="progress-bar"><div class="progress-fill" style="width: 100%"></div></div>
+      </div>
+      <div class="typing">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        <span class="typing-text" id="typingStatus">Fetching sources…</span>
+      </div>
+    </div>`;
+  chat.appendChild(row);
+  scrollToBottom();
+}
+
+function updateTypingStatus(text) {
+  const el = document.getElementById('typingStatus');
+  if (el) el.textContent = text;
+}
+
+function removeTyping() {
+  const t = document.getElementById("typing-row");
+  if (t) t.remove();
+}
+
+// ===== SEARCH ENGINE SERVICES =====
+class SearchService {
+  static SEARX_INSTANCES = [
+    'https://searx.be',
+    'https://search.ononoki.org',
+    'https://searx.tiekoetter.com',
+    'https://searx.work'
+  ];
+
+  static async fetchSearxNG(query) {
+    for (const url of this.SEARX_INSTANCES) {
+      try {
+        const res = await fetch(`${url}/search?q=${encodeURIComponent(query)}&format=json`);
+        if (!res.ok) continue;
+        const data = await res.json();
+        if (data.results && data.results.length > 0) {
+          return data.results.slice(0, 6).map(r => ({
+            title: r.title,
+            snippet: r.content || r.snippet || '',
+            url: r.url
+          }));
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  static async fetchWiki(query) {
+    try {
+      const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      return [{
+        title: data.title + ' (Wikipedia)',
+        snippet: data.extract,
+        url: data.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${encodeURIComponent(query)}`
+      }];
+    } catch { return null; }
+  }
+
+  static async fetchDuckDuckGo(query) {
+     try {
+        const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent('https://html.duckduckgo.com/html/?q=' + query)}`);
+        const data = await res.json();
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(data.contents, "text/html");
+        const results = Array.from(doc.querySelectorAll('.result')).slice(0, 5);
+        return results.map(r => {
+           const a = r.querySelector('.result__a');
+           const snip = r.querySelector('.result__snippet');
+           return {
+              title: a?.textContent || '',
+              snippet: snip?.textContent || '',
+              url: a?.href || ''
+           };
+        }).filter(r => r.title && r.snippet);
+     } catch { return null; }
+  }
+
+  static async searchAll(query) {
+    let results = [];
+    const [searx, wiki] = await Promise.all([
+      this.fetchSearxNG(query),
+      this.fetchWiki(query)
+    ]);
+
+    if (searx) results.push(...searx);
+    if (wiki) results.push(...wiki);
+
+    if (results.length === 0) {
+       const ddg = await this.fetchDuckDuckGo(query);
+       if (ddg) results.push(...ddg);
+    }
+    
+    const seen = new Set();
+    return results.filter(r => {
+      if (seen.has(r.url) || r.snippet.length < 20) return false;
+      seen.add(r.url);
+      return true;
+    }).slice(0, 6);
+  }
+}
+
+// ===== AI SERVICE (RAG & Streaming) =====
+class AIService {
+  static async simulateStream(text, updateFn) {
+    let current = "";
+    for (let i = 0; i < text.length; i += Math.floor(Math.random() * 4) + 2) {
+      current += text.substring(i, i + 6);
+      if (current.length > text.length) current = text;
+      updateFn(current, false);
+      await new Promise(r => setTimeout(r, 10)); 
+    }
+    updateFn(text, true);
+  }
+
+  static async generateSummary(query, results) {
+    let contextStr = results.map((r, i) => `[${i+1}] Title: ${r.title}\nURL: ${r.url}\nSnippet: ${r.snippet}`).join('\n\n');
+    if (!contextStr) contextStr = "No web search results found.";
+    
+    const sysPrompt = `You are WebZ, a brilliant AI search assistant. Answer the user's query comprehensively using ONLY the provided search results. 
+Use beautiful Markdown formatting (bolding, lists, headers). 
+CRITICAL: You MUST cite your sources inline using brackets like [1], [2] corresponding to the search result indices. Be concise but highly informative. Do not hallucinate.`;
+
+    const userPrompt = `Query: ${query}\n\nSearch Context:\n${contextStr}`;
+
+    let fullText = "";
+
+    try {
+      if (state.settings.useFreeAI) {
+        const payload = {
+          messages: [
+            { role: "system", content: sysPrompt },
+            { role: "user", content: userPrompt }
+          ],
+          model: "openai"
+        };
+
+        const res = await fetch('https://text.pollinations.ai/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        
+        if (!res.ok) throw new Error("Pollinations API failed");
+        fullText = await res.text();
+
+      } else {
+        if (!state.settings.aiKey) throw new Error("No API key provided in settings.");
+        
+        const res = await fetch(state.settings.aiUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${state.settings.aiKey}`
+          },
+          body: JSON.stringify({
+            model: state.settings.aiModel,
+            messages: [
+              { role: "system", content: sysPrompt },
+              { role: "user", content: userPrompt }
+            ],
+            stream: false
+          })
+        });
+
+        if (!res.ok) throw new Error("Custom AI API failed. Check your key and URL.");
+        const data = await res.json();
+        fullText = data.choices[0].message.content;
+      }
+    } catch (e) {
+      console.error(e);
+      fullText = `⚠️ **AI Generation Error**\n\n*${e.message}*\n\nHowever, here are the top search results I found:\n\n` + 
+                 results.slice(0, 3).map((r, i) => `**${i+1}. [${r.title}](${r.url})**\n${r.snippet}`).join('\n\n');
+    }
+    
+    return fullText;
+  }
+}
+
+// ===== MAIN SEARCH FLOW =====
+async function sendQuery() {
+  if (state.busy) return;
+  const query = input.value.trim();
+  if (!query) return;
+  
+  if (state.settings.saveHistory && !state.settings.anonMode) {
+    saveToHistory(query);
+  }
+  
+  input.value = "";
+  autosize(input);
+  state.busy = true;
+  sendBtn.disabled = true;
+  voiceBtn.disabled = true;
+  
+  addMessage(query, "user");
+  addTyping();
+  
+  try {
+    updateTypingStatus('Scraping the web (SearxNG)…');
+    const results = await SearchService.searchAll(query);
+    
+    updateTypingStatus('Synthesizing AI answer…');
+    const fullAnswer = await AIService.generateSummary(query, results);
+    
+    removeTyping();
+    const botMsg = addMessage("", "bot", results, true);
+    
+    await AIService.simulateStream(fullAnswer, botMsg.updateText);
+    
+  } catch (error) {
+    console.error('Core error:', error);
+    removeTyping();
+    addMessage("⚠️ Critical error occurred during search. Please check your connection.", "bot");
+    showToast('Search failed', 'error');
+  } finally {
+    state.busy = false;
+    sendBtn.disabled = true;
+    voiceBtn.disabled = false;
+    updateSendButton();
+    input.focus();
+  }
+}
+
+function pickQuery(text) {
+  input.value = text;
+  autosize(input);
+  sendQuery();
+}
+
+function resetChat() {
+  if (welcome) {
+    chat.innerHTML = '';
+    chat.appendChild(welcome);
+    input.value = '';
+    autosize(input);
+  }
+}
+
+// ===== HISTORY MANAGEMENT =====
+function saveToHistory(query) {
+  const item = { query, timestamp: Date.now(), id: Date.now() };
+  state.history = [item, ...state.history.filter(h => h.query !== query)].slice(0, 50);
+  localStorage.setItem('webz-history', JSON.stringify(state.history));
+  renderHistory();
+}
+
+function initHistory() { renderHistory(); }
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  if (!list) return;
+  
+  if (state.history.length === 0) {
+    list.innerHTML = '<div class="history-empty">No search history yet. Start asking!</div>';
+    return;
+  }
+  
+  list.innerHTML = state.history.map(item => {
+    const date = new Date(item.timestamp);
+    const timeStr = date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    const dateStr = date.toLocaleDateString();
+    return `
+      <div class="history-item" onclick="loadHistoryQuery('${item.query.replace(/'/g, "\\'")}')">
+        <i class="fas fa-search"></i>
+        <div class="history-text">${escapeHtml(item.query)}</div>
+        <div class="history-time">${timeStr}<br><small>${dateStr}</small></div>
+      </div>
+    `;
+  }).join('');
+}
+
+function loadHistoryQuery(query) {
+  input.value = query;
+  autosize(input);
+  closeHistory();
+  setTimeout(() => sendQuery(), 100);
+}
+
+function clearHistory() {
+  if (confirm('Clear all search history?')) {
+    state.history = [];
+    localStorage.removeItem('webz-history');
+    renderHistory();
+    showToast('History cleared', 'success');
+  }
+}
+
+function openHistory() {
+  document.getElementById('historyModal').classList.add('active');
+  renderHistory();
+}
+
+function closeHistory() {
+  document.getElementById('historyModal').classList.remove('active');
+}
+
+// ===== SETTINGS MANAGEMENT =====
+function initSettings() {
+  const saved = localStorage.getItem('webz-settings');
+  if (saved) {
+    state.settings = { ...state.settings, ...JSON.parse(saved) };
+  }
+  
+  const el = (id) => document.getElementById(id);
+  
+  if(el('darkModeToggle')) el('darkModeToggle').checked = state.theme === 'dark';
+  if(el('reduceMotion')) el('reduceMotion').checked = state.settings.reduceMotion;
+  if(el('saveHistory')) el('saveHistory').checked = state.settings.saveHistory;
+  if(el('anonMode')) el('anonMode').checked = state.settings.anonMode;
+  
+  if(el('useFreeAIToggle')) el('useFreeAIToggle').checked = state.settings.useFreeAI;
+  if(el('aiUrl')) el('aiUrl').value = state.settings.aiUrl;
+  if(el('aiModel')) el('aiModel').value = state.settings.aiModel;
+  if(el('aiKey')) el('aiKey').value = state.settings.aiKey || '';
+  
+  toggleAIConfig();
+}
+
+function toggleAIConfig() {
+  const useFree = document.getElementById('useFreeAIToggle')?.checked;
+  const config = document.getElementById('customAIConfig');
+  if(config) config.style.display = useFree ? 'none' : 'block';
+  updateEngineStatus();
+}
+
+function toggleMotion() {
+  state.settings.reduceMotion = document.getElementById('reduceMotion').checked;
+  saveSettings();
+  location.reload(); 
+}
+
+function saveSettings() {
+  state.settings.saveHistory = document.getElementById('saveHistory').checked;
+  state.settings.anonMode = document.getElementById('anonMode').checked;
+  state.settings.useFreeAI = document.getElementById('useFreeAIToggle').checked;
+  state.settings.aiUrl = document.getElementById('aiUrl').value;
+  state.settings.aiModel = document.getElementById('aiModel').value;
+  state.settings.aiKey = document.getElementById('aiKey').value;
+  
+  localStorage.setItem('webz-settings', JSON.stringify(state.settings));
+  showToast('Settings saved', 'success');
+}
+
+function openSettings() { document.getElementById('settingsModal').classList.add('active'); }
+function closeSettings() { saveSettings(); document.getElementById('settingsModal').classList.remove('active'); }
+function closeAllModals() { closeHistory(); closeSettings(); }
+
+// ===== UTILITIES =====
+function scrollToBottom() { chat.scrollTop = chat.scrollHeight; }
+
+function showToast(message, type = 'success') {
+  const toast = document.getElementById('toast');
+  const msg = document.getElementById('toastMsg');
+  const icon = toast.querySelector('i');
+  
+  msg.textContent = message;
+  toast.className = `toast ${type}`;
+  icon.className = type === 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-circle';
+  
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function exportChat() {
+  const messages = [];
+  document.querySelectorAll('.msg-row').forEach(row => {
+    const role = row.classList.contains('user') ? 'user' : 'bot';
+    const textBody = row.querySelector('.markdown-body');
+    const text = textBody ? textBody.innerText.replace(' ', '') : row.innerText;
+    messages.push({ role, text });
+  });
+  
+  const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), messages }, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `webz-chat-${Date.now()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Chat exported!', 'success');
+}
+
+// ===== EVENT LISTENERS =====
+function initKeyboardShortcuts() {
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); input.focus(); input.select(); }
+    if ((e.ctrlKey || e.metaKey) && e.key === '/') { e.preventDefault(); openSettings(); }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'h') { e.preventDefault(); openHistory(); }
+    if (e.key === 'Escape') { closeAllModals(); }
+  });
+}
+
+document.getElementById('historyBtn').onclick = openHistory;
+document.getElementById('settingsBtn').onclick = openSettings;
+document.getElementById('themeToggle').onclick = toggleTheme;
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.onclick = (e) => { if (e.target === overlay) closeAllModals(); };
+});
+
+function updateEngineStatus() {
+  const status = document.getElementById('engineStatus');
+  const useFree = document.getElementById('useFreeAIToggle')?.checked;
+  if(status) status.textContent = useFree ? 'Zero-Config AI Active' : 'Custom AI Active';
+}
+
+input.addEventListener('input', updateSendButton);
+</script>
+
+</body>
+</html>
